@@ -1,1 +1,42 @@
 # App-Model-Train
+
+CareCompass specialist datasets, preserved originals, and reproducible numerical coding.
+
+Start with the [master codebook](MASTER_CODEBOOK.md) for every descriptive answer, numerical code, interval boundary, and model column order. Its machine-readable source is [master_codebook.json](master_codebook.json).
+
+| Specialist | Folder |
+| --- | --- |
+| Audiologist | [Audiologist](Audiologist/) |
+| Dentist | [Dentist](Dentist/) |
+| Dermatologist | [Dermatologist](Dermatologist/) |
+| Endocrinologist | [Endocrinologist](Endocrinologist/) |
+| Nephrologist | [Nephrologist](Nephrologist/) |
+| Neurologist | [Neurologist](Neurologist/) |
+| Optometrist | [Optometrist](Optometrist/) |
+| Physical Trainer | [Physical_Trainer](Physical_Trainer/) |
+| Podiatrist | [Podiatrist](Podiatrist/) |
+| Primary Care Doctor | [Primary_Care_Doctor](Primary_Care_Doctor/) |
+| Registered Dietitian | [Registered_Dietitian](Registered_Dietitian/) |
+
+Every folder contains:
+
+- `*_revised_panel.csv`: original file, moved with its bytes unchanged.
+- `*_coded_panel.csv`: new numerical features in the same record order, plus `source_record_id` for matching back to the original.
+
+Age and diabetes-duration bands use documented integer codes. Other descriptive categories use one-hot 0/1 columns. Existing binary fields retain their 0/1 meanings. Coding does not impute, scale, discard records, or train models.
+
+**Drop `source_record_id` before training.** Use the exact feature order in the codebook. Source metadata and comparability notes remain available in the original CSVs. All relative-judgment records are retained. Endocrinology configures only its three observed age bands, with no 80+ code.
+
+## Reproduce and verify
+
+Python 3.11+; no additional packages required.
+
+```bash
+python prepare_coded_data.py
+python prepare_coded_data.py --check
+python -m unittest discover -s tests -v
+```
+
+[prepare_coded_data.py](prepare_coded_data.py) also provides `encode_record`, `model_columns`, `age_to_band`, `duration_to_band`, `bmi_from_measurements`, and `bmi_to_category` for later app integration. Unknown/Not sure answers remain missing; unexpected nonmissing labels raise an error.
+
+[raw_file_manifest.json](raw_file_manifest.json) records the original file hashes and row counts. [validation_report.json](validation_report.json) records generated output hashes, exact model columns, and preserved row counts.

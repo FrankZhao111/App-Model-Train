@@ -1,0 +1,370 @@
+{
+  "codebook_version": "1.0.0",
+  "source_commit": "3f867dd821c19263578755de9dc7d75c446e951f",
+  "original_content_preserved": true,
+  "all_rows_preserved": true,
+  "imputation_applied": false,
+  "specialists": {
+    "DENT": {
+      "name": "Dentist",
+      "original_csv": "Dentist/DENT_revised_panel.csv",
+      "coded_csv": "Dentist/DENT_coded_panel.csv",
+      "rows": 49972,
+      "unique_record_ids": 49972,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "smoking__never",
+        "smoking__former",
+        "smoking__current",
+        "toothloss__none",
+        "toothloss__1_to_5",
+        "toothloss__6_plus_not_all",
+        "toothloss__all",
+        "dental_recency__under_1_year",
+        "dental_recency__1_to_under_2_years",
+        "dental_recency__2_to_under_5_years",
+        "dental_recency__5_plus_years",
+        "dental_recency__never"
+      ],
+      "original_sha256": "e4454616b8d1928cc54a6fecfa73f98bd78b337471f96009aca522c915308838",
+      "coded_sha256": "3bbdb3bdadf5f227df425d0f6ead89d56ee168b92d8b6fc6e2b15cd83faec0fa",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "smoking": 0,
+        "toothloss": 0,
+        "dental_recency": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 49972
+      }
+    },
+    "DERM": {
+      "name": "Dermatologist",
+      "original_csv": "Dermatologist/DERM_revised_panel.csv",
+      "coded_csv": "Dermatologist/DERM_coded_panel.csv",
+      "rows": 31983,
+      "unique_record_ids": 31983,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "insulin",
+        "smoking__never",
+        "smoking__former",
+        "smoking__current",
+        "slow_foot_sore"
+      ],
+      "original_sha256": "e717753cd07809d92edd4151845331cf936da515c06d969633423e5436303a4f",
+      "coded_sha256": "f7080e2c348e5e51bca07adc9650bac876f8d7cc39a7f51ec460e0e8a1298b7d",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "insulin": 0,
+        "smoking": 0,
+        "slow_foot_sore": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 31983
+      }
+    },
+    "ENDO": {
+      "name": "Endocrinologist",
+      "original_csv": "Endocrinologist/ENDO_revised_panel.csv",
+      "coded_csv": "Endocrinologist/ENDO_coded_panel.csv",
+      "rows": 43566,
+      "unique_record_ids": 43566,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "duration_band_code",
+        "insulin"
+      ],
+      "original_sha256": "bef41faf5284b4e96ffb4bff5fa676421de409e7660664cb99f159765053c941",
+      "coded_sha256": "d7c88464e00573e227c943b51b3e6bcb451476dbd2394e78f69b00dfedbcf97d",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "duration_band": 0,
+        "insulin": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 43566
+      }
+    },
+    "EXER": {
+      "name": "Physical Trainer",
+      "original_csv": "Physical_Trainer/EXER_revised_panel.csv",
+      "coded_csv": "Physical_Trainer/EXER_coded_panel.csv",
+      "rows": 156977,
+      "unique_record_ids": 156977,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "exercise30",
+        "walking_serious"
+      ],
+      "original_sha256": "4051bdae58bdaa73cbe7237938ff54cd84c34f7aa60f10b838b3e9db71353959",
+      "coded_sha256": "5db69168064ca14db9ae4c62cd97f022967fa8968233fd6b70c0035cf4f08f47",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "exercise30": 0,
+        "walking_serious": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 156977
+      }
+    },
+    "EYE": {
+      "name": "Optometrist",
+      "original_csv": "Optometrist/EYE_revised_panel.csv",
+      "coded_csv": "Optometrist/EYE_coded_panel.csv",
+      "rows": 51445,
+      "unique_record_ids": 51445,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "insulin",
+        "smoking__never",
+        "smoking__former",
+        "smoking__current",
+        "vision_severe"
+      ],
+      "original_sha256": "83077f55ab090a07d6666e2e29052fbb4b63fe1a7789b65597ae34486682991a",
+      "coded_sha256": "353bc368e1a75f411c37c8f75ef69cde03b6dfc2addfa1aeeb234a978b508817",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "insulin": 0,
+        "smoking": 0,
+        "vision_severe": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 51445
+      }
+    },
+    "FOOT": {
+      "name": "Podiatrist",
+      "original_csv": "Podiatrist/FOOT_revised_panel.csv",
+      "coded_csv": "Podiatrist/FOOT_coded_panel.csv",
+      "rows": 17627,
+      "unique_record_ids": 17627,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "footjoint30",
+        "walk_quartermile__none",
+        "walk_quartermile__little",
+        "walk_quartermile__somewhat",
+        "walk_quartermile__very",
+        "walk_quartermile__cannot",
+        "walk_quartermile__does_not_do"
+      ],
+      "original_sha256": "8461fadc6e41aad5fc519415327dc6e2da5a6b98326a041f473c541dd800da71",
+      "coded_sha256": "07aafc6d38a917ad4dd4c1bb56900cf0175a5367ca83c570b5dc402d1cab3c6c",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "footjoint30": 0,
+        "walk_quartermile": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 17627
+      }
+    },
+    "HEAR": {
+      "name": "Audiologist",
+      "original_csv": "Audiologist/HEAR_revised_panel.csv",
+      "coded_csv": "Audiologist/HEAR_coded_panel.csv",
+      "rows": 20722,
+      "unique_record_ids": 20722,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "smoking__never",
+        "smoking__former",
+        "smoking__current",
+        "hearing_any"
+      ],
+      "original_sha256": "0c3e6459457e42c16c58387c18f5a76366144fe7048044b8da5e65b8d2f95893",
+      "coded_sha256": "2a77c5df19448fc649f227eb02647caa4cec4ef94d07560796db58d64f619c1d",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "smoking": 0,
+        "hearing_any": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 20722
+      }
+    },
+    "NEURO": {
+      "name": "Neurologist",
+      "original_csv": "Neurologist/NEURO_revised_panel.csv",
+      "coded_csv": "Neurologist/NEURO_coded_panel.csv",
+      "rows": 10610,
+      "unique_record_ids": 10610,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "balance12",
+        "stroke_dx"
+      ],
+      "original_sha256": "267d6ffae25cf9517364ecd9b2408fe507966619bfb7e3f7070ee014fab27198",
+      "coded_sha256": "74f2c6c092e36743eb82f96996323cf068f60d50af6b78ec2dd2d9e7fdd7e4ef",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "balance12": 0,
+        "stroke_dx": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 5320,
+        "B_relative_judgment": 5290
+      }
+    },
+    "PCP": {
+      "name": "Primary Care Doctor",
+      "original_csv": "Primary_Care_Doctor/PCP_revised_panel.csv",
+      "coded_csv": "Primary_Care_Doctor/PCP_coded_panel.csv",
+      "rows": 40644,
+      "unique_record_ids": 40644,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "insulin",
+        "smoking__never",
+        "smoking__former",
+        "smoking__current",
+        "exercise30",
+        "hypertension"
+      ],
+      "original_sha256": "75fab2e61eccd8c86eb763eac96fb8c2cc61243db2367012e8ef68835b14f911",
+      "coded_sha256": "74e1a41a3b608305b0d66e22c7cf4a0ebd66288e8391eb7fc9888e7d0c8d8ca1",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "insulin": 0,
+        "smoking": 0,
+        "exercise30": 0,
+        "hypertension": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 40644
+      }
+    },
+    "RD": {
+      "name": "Registered Dietitian",
+      "original_csv": "Registered_Dietitian/RD_revised_panel.csv",
+      "coded_csv": "Registered_Dietitian/RD_coded_panel.csv",
+      "rows": 44417,
+      "unique_record_ids": 44417,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "exercise30",
+        "fruit_daily",
+        "veg_daily"
+      ],
+      "original_sha256": "9bf1a6b78b94164fb8d62391d49d65f099fa2ed654c5b4ed5a703b9ca9f27b67",
+      "coded_sha256": "dd2e73a46dc881a0192303787bf12e3a49a7f0825de008741efd04fa1cf2d23a",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "exercise30": 0,
+        "fruit_daily": 0,
+        "veg_daily": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 44417
+      }
+    },
+    "RENAL": {
+      "name": "Nephrologist",
+      "original_csv": "Nephrologist/RENAL_revised_panel.csv",
+      "coded_csv": "Nephrologist/RENAL_coded_panel.csv",
+      "rows": 104028,
+      "unique_record_ids": 104028,
+      "model_columns": [
+        "age_band_code",
+        "sex__male",
+        "sex__female",
+        "bmi_cat__underweight",
+        "bmi_cat__healthy",
+        "bmi_cat__overweight",
+        "bmi_cat__obese",
+        "hypertension",
+        "kidney_dx"
+      ],
+      "original_sha256": "3e10b891f017f24074e86a0696192274684129911f0690e1a2073197a0982a69",
+      "coded_sha256": "0654f99d6162717f18fbe69d73eb80852315796ff45353b9f486636786874e0a",
+      "missing_original_inputs": {
+        "age_band": 0,
+        "sex": 0,
+        "bmi_cat": 0,
+        "hypertension": 0,
+        "kidney_dx": 0
+      },
+      "comparability_counts_retained": {
+        "A_same_construct": 104028
+      }
+    }
+  },
+  "total_panel_rows": 571991
+}
