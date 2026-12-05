@@ -1,0 +1,13 @@
+source,source_year,split,rows
+NHIS,2008,test,575
+NHIS,2008,train,1315
+NHIS,2010,test,788
+NHIS,2010,train,1873
+NHIS,2012,test,1007
+NHIS,2012,train,2350
+NHIS,2015,test,1050
+NHIS,2015,train,2470
+NHIS,2016,test,984
+NHIS,2016,train,2391
+NHIS,2018,test,885
+NHIS,2018,train,1939
