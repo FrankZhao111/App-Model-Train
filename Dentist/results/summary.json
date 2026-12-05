@@ -1,0 +1,102 @@
+{
+  "model_version": "1.0.0",
+  "codebook_version": "1.2.0",
+  "selected_k": 4,
+  "all_rows": 49972,
+  "training_rows": 34980,
+  "test_rows": 14992,
+  "numeric_features": 12,
+  "original_measurements": 6,
+  "unique_input_profiles": 1333,
+  "feature_order": [
+    "age_band_code",
+    "sex__male",
+    "sex__female",
+    "bmi_cat_code",
+    "smoking__never",
+    "smoking__former",
+    "smoking__current",
+    "toothloss_code",
+    "dental_recency__step_1",
+    "dental_recency__step_2",
+    "dental_recency__step_3",
+    "dental_recency__never"
+  ],
+  "source_commit": "37700ee7ec4bdd3a8fd29a31c27c3f4849d3b258",
+  "source_sha256": {
+    "DENT_revised_panel.csv": "e4454616b8d1928cc54a6fecfa73f98bd78b337471f96009aca522c915308838",
+    "DENT_coded_panel.csv": "1ff13401ebec039556b7e444831cdd846f25e7a6911165fb6f8ac9a766ace742"
+  },
+  "source_codebook_sha256": "a0289e0214afcca75394551a5cf415109db4b90e627c401ea756d1316c48e227",
+  "config": {
+    "model_version": "1.0.0",
+    "codebook_version": "1.2.0",
+    "preferred_k": 4,
+    "candidate_ks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "test_fraction": 0.3,
+    "random_state": 2026,
+    "n_init": 100,
+    "max_iter": 300,
+    "tol": 1e-06,
+    "silhouette_sample_size": 2000,
+    "initialization_check_seeds": [
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "thread_limit": 1,
+    "retention_checks": {
+      "minimum_cluster_share": 0.02,
+      "minimum_test_rms_reduction_vs_k1": 0.15,
+      "maximum_absolute_relative_test_train_rms_gap": 0.1,
+      "minimum_initialization_ari": 0.9,
+      "minimum_test_sample_silhouette": 0.2
+    }
+  },
+  "selected_k_metrics": {
+    "k": 4,
+    "train_rows": 34980,
+    "test_rows": 14992,
+    "train_sse": 17392.818008703278,
+    "test_sse": 7464.088580346544,
+    "train_rms_distance": 0.7051395493980663,
+    "test_rms_distance": 0.7056000544142487,
+    "test_sample_silhouette": 0.3061692539464778,
+    "iterations": 6
+  },
+  "test_rms_reduction_vs_k1": 0.27910696159742865,
+  "minimum_initialization_ari": 1.0,
+  "retention_checks": {
+    "all_four_clusters_present_in_train_and_test": true,
+    "each_training_cluster_at_least_2_percent": true,
+    "holdout_rms_reduction_at_least_15_percent": true,
+    "train_test_rms_gap_within_10_percent": true,
+    "initialization_ari_at_least_0_9": true,
+    "holdout_sample_silhouette_at_least_0_2": true,
+    "fit_stopped_before_iteration_limit": true
+  },
+  "retained_k4": true,
+  "review_required": false,
+  "original_files_unchanged": true,
+  "graphs_generated": false,
+  "timing_seconds": 15.092457861000184,
+  "environment": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0"
+  }
+}
