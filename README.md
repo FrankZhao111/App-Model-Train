@@ -23,7 +23,9 @@ Every folder contains:
 - `*_revised_panel.csv`: original file, moved with its bytes unchanged.
 - `*_coded_panel.csv`: new numerical features in the same record order, plus `source_record_id` for matching back to the original.
 
-Age and diabetes-duration bands use documented integer codes. Other descriptive categories use one-hot 0/1 columns. Existing binary fields retain their 0/1 meanings. Coding does not impute, scale, discard records, or train models.
+Age, BMI, and diabetes-duration bands use documented integer codes. BMI is stored in one column, `bmi_cat_code`: underweight = 0, healthy = 1, overweight = 2, obese = 3. Other descriptive categories use one-hot 0/1 columns. Existing binary fields retain their 0/1 meanings. Coding does not impute, scale, discard records, or train models.
+
+Version 1.1.0 replaces the four BMI one-hot columns with the single ordered BMI code. The user-input flow is height/weight -> calculated BMI -> category -> code 0-3. Use the same codebook version and column order for training and later predictions.
 
 **Drop `source_record_id` before training.** Use the exact feature order in the codebook. Source metadata and comparability notes remain available in the original CSVs. All relative-judgment records are retained. Endocrinology configures only its three observed age bands, with no 80+ code.
 

@@ -1,5 +1,5 @@
 {
-  "codebook_version": "1.0.0",
+  "codebook_version": "1.1.0",
   "created_on": "2026-12-05",
   "purpose": "One source of truth for source-category encoding and later user-to-model mapping.",
   "row_identifier": "source_record_id",
@@ -46,7 +46,7 @@
   "training_notes": [
     "Coded CSV contains the row ID followed by ordered model columns. Drop the ID before training.",
     "Ordinal codes are coding values; scaling/fitting is a separate training step. Keep the same preprocessing at inference.",
-    "A simple later scaling choice is age_band_code /3 and duration_band_code /3, using fixed denominators; do not fit a new scaler per user.",
+    "A simple later scaling choice is age_band_code /3, bmi_cat_code /3, and duration_band_code /3, using fixed denominators; do not fit a new scaler per user.",
     "One-hot/binary values remain 0/1. Review feature contributions before selecting clustering weights.",
     "Compare equal-step ordinal band encoding with one-hot encoding during model selection.",
     "All input records are retained in original order, including relative-judgment records. No synthetic records, row filtering, or clustering is performed."
@@ -127,34 +127,16 @@
     "bmi_cat": {
       "label": "BMI category",
       "definition": "Adult BMI from height and weight; not body-fat percentage.",
-      "encoding": "one_hot",
-      "categories": [
-        {
-          "value": "underweight",
-          "label": "BMI <18.5",
-          "output_column": "bmi_cat__underweight"
-        },
-        {
-          "value": "healthy",
-          "label": "18.5 <= BMI <25",
-          "output_column": "bmi_cat__healthy"
-        },
-        {
-          "value": "overweight",
-          "label": "25 <= BMI <30",
-          "output_column": "bmi_cat__overweight"
-        },
-        {
-          "value": "obese",
-          "label": "BMI >=30",
-          "output_column": "bmi_cat__obese"
-        }
-      ],
+      "encoding": "ordinal",
       "rules": [
         "BMI = weight_kg / height_m squared.",
         "Use full precision to assign the category, before rounding for display.",
         "If currently pregnant, leave BMI unavailable to follow the project intake specification.",
-        "Do not impose an assumed health-risk ranking on BMI categories."
+        "Do not impose an assumed health-risk ranking on BMI categories.",
+        "Height, weight, and BMI must be positive.",
+        "After category assignment, encode underweight=0, healthy=1, overweight=2, obese=3.",
+        "These codes preserve BMI category order, not exact BMI spacing or clinical risk.",
+        "Version 1.1.0 replaces the four BMI one-hot columns with this single ordered code."
       ],
       "aliases": {
         "healthy weight": "healthy",
@@ -184,7 +166,14 @@
           "lower_inclusive": 30,
           "upper_exclusive": null
         }
-      ]
+      ],
+      "output_column": "bmi_cat_code",
+      "codes": {
+        "underweight": 0,
+        "healthy": 1,
+        "overweight": 2,
+        "obese": 3
+      }
     },
     "duration_band": {
       "label": "Diabetes duration band",

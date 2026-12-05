@@ -51,7 +51,7 @@ class CodingTests(unittest.TestCase):
                                        'smoking':None,'vision_severe':'No'})
         self.assertIsNone(encoded['insulin'])
         self.assertIsNone(encoded['sex__male'])
-        self.assertTrue(all(value is None for key,value in encoded.items() if key.startswith('bmi_cat__')))
+        self.assertIsNone(encoded['bmi_cat_code'])
         self.assertEqual(encoded['vision_severe'],0)
 
     def test_valid_none_never_and_does_not_do_are_not_missing(self):
@@ -82,7 +82,7 @@ class CodingTests(unittest.TestCase):
                                       'sex':'FEMALE','smoking':'Former smoker',
                                       'insulin':'0.0','exercise30':'Yes','hypertension':'Pregnancy-only'})
         self.assertEqual(encoded['age_band_code'],1)
-        self.assertEqual(encoded['bmi_cat__healthy'],1)
+        self.assertEqual(encoded['bmi_cat_code'],1)
         self.assertEqual(encoded['sex__female'],1)
         self.assertEqual(encoded['smoking__former'],1)
         self.assertEqual(encoded['exercise30'],1)
@@ -94,7 +94,16 @@ class CodingTests(unittest.TestCase):
                                                   'bmi_cat':bmi_to_category(27.4),
                                                   'duration_band':duration_to_band(53,39),'insulin':'No'})
         self.assertEqual(list(encoded), model_columns('ENDO'))
-        self.assertEqual(list(encoded.values()), [1,0,1,0,0,1,0,2,0])
+        self.assertEqual(list(encoded.values()), [1,0,1,2,2,0])
+
+    def test_height_weight_to_ordered_bmi_code(self):
+        for bmi, expected_code in [(17,0),(22,1),(27,2),(32,3)]:
+            with self.subTest(bmi=bmi):
+                calculated = bmi_from_measurements(height=175, weight=bmi * 1.75**2)
+                category = bmi_to_category(calculated)
+                encoded = encode_record('ENDO', {'bmi_cat':category})
+                self.assertEqual(encoded['bmi_cat_code'],expected_code)
+                self.assertFalse(any(column.startswith('bmi_cat__') for column in encoded))
 
     def test_hearing_trouble_is_not_the_same_as_good_hearing(self):
         self.assertEqual(encode_record('HEAR',{'hearing_any':'Good'})['hearing_any'],0)

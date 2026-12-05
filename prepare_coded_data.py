@@ -169,6 +169,7 @@ def render_codebook(report):
         lines.append(f'| {config["name"]} | [{Path(config["original_csv"]).name}]({config["original_csv"]}) | [{Path(config["coded_csv"]).name}]({config["coded_csv"]}) | {stats["rows"]:,} | {len(model_columns(code))} |')
     lines += ['', '## General conventions', '',
               '- All binary fields: **No = 0; Yes = 1**. Existing `0.0`/`1.0` become integer `0`/`1`.',
+             '- BMI uses one ordered column, `bmi_cat_code`: **underweight = 0, healthy = 1, overweight = 2, obese = 3**. Version 1.1.0 replaces the previous four BMI one-hot columns.',
               '- One-hot fields: the selected category column is **1** and all other columns for that field are **0**. All documented categories are retained.',
               '- Missing/Not sure/refused answers: **empty CSV cells**, represented as Python `None`. For a missing one-hot answer, all columns in that field are blank, not all zero.',
               '- `none`, `never`, and `does_not_do` are valid categories where listed; they are not missing-value labels.',
@@ -187,6 +188,10 @@ def render_codebook(report):
             for band in spec['bands']:
                 hi = band['upper_exclusive']
                 interval = f'{band["lower_inclusive"]} or more' if hi is None else f'{band["lower_inclusive"]} to under {hi}'
+                if field == 'bmi_cat':
+                    interval = ('BMI <18.5' if band['value'] == 'underweight' else
+                                f'BMI >= {band["lower_inclusive"]}' if hi is None else
+                                f'{band["lower_inclusive"]} <= BMI <{hi}')
                 lines.append(f'| `{band["value"]}` | {interval} | {spec["codes"][band["value"]]} |')
             if field == 'age_band':
                 lines += ['', '**Endocrinologist override:** `20-39 → 0`, `40-59 → 1`, `60-79 → 2`. No `80+` mapping is configured for this specialist.']
@@ -230,14 +235,15 @@ def render_codebook(report):
               '4. Call `encode_record(specialist, answers)`, then select `model_columns(specialist)` in order.',
               '5. Apply the saved training preprocessing before predicting. This coding stage does not decide a future model\'s missing-input fallback.', '',
               '```python',
-              'from prepare_coded_data import age_to_band, bmi_to_category, duration_to_band, encode_record, model_columns',
+              'from prepare_coded_data import age_to_band, bmi_from_measurements, bmi_to_category, duration_to_band, encode_record, model_columns',
               '',
+              'user_bmi = bmi_from_measurements(height=175, weight=84)  # cm and kg: BMI approximately 27.43',
               'answers = {"age_band": age_to_band(53), "sex": "Female",',
-              '           "bmi_cat": bmi_to_category(27.4),',
+              '           "bmi_cat": bmi_to_category(user_bmi),  # overweight -> bmi_cat_code = 2',
               '           "duration_band": duration_to_band(53, 39), "insulin": "No"}',
               'encoded = encode_record("ENDO", answers)',
               'vector = [encoded[column] for column in model_columns("ENDO")]',
-              '# [1, 0, 1, 0, 0, 1, 0, 2, 0] in the documented column order',
+              '# [1, 0, 1, 2, 2, 0] in the documented column order',
               '```', '',
               'Ordinal band values are not exact ages, duration estimates, or clinical risk scores. Equal spacing is a modeling assumption.', '',
               '## Later training preparation', '']

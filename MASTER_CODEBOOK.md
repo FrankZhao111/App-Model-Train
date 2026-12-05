@@ -1,6 +1,6 @@
 # CareCompass master codebook
 
-Version: **1.0.0**. Machine-readable source: [master_codebook.json](master_codebook.json).
+Version: **1.1.0**. Machine-readable source: [master_codebook.json](master_codebook.json).
 
 This document is generated from the JSON codebook. Edit the JSON and regenerate; do not maintain separate conflicting mappings.
 
@@ -12,21 +12,22 @@ A coded CSV contains `source_record_id` followed by the numeric model columns li
 
 | Specialist | Original CSV | Coded CSV | Rows | Model columns |
 | --- | --- | --- | ---: | ---: |
-| Dentist | [DENT_revised_panel.csv](Dentist/DENT_revised_panel.csv) | [DENT_coded_panel.csv](Dentist/DENT_coded_panel.csv) | 49,972 | 19 |
-| Dermatologist | [DERM_revised_panel.csv](Dermatologist/DERM_revised_panel.csv) | [DERM_coded_panel.csv](Dermatologist/DERM_coded_panel.csv) | 31,983 | 12 |
-| Endocrinologist | [ENDO_revised_panel.csv](Endocrinologist/ENDO_revised_panel.csv) | [ENDO_coded_panel.csv](Endocrinologist/ENDO_coded_panel.csv) | 43,566 | 9 |
-| Physical Trainer | [EXER_revised_panel.csv](Physical_Trainer/EXER_revised_panel.csv) | [EXER_coded_panel.csv](Physical_Trainer/EXER_coded_panel.csv) | 156,977 | 9 |
-| Optometrist | [EYE_revised_panel.csv](Optometrist/EYE_revised_panel.csv) | [EYE_coded_panel.csv](Optometrist/EYE_coded_panel.csv) | 51,445 | 12 |
-| Podiatrist | [FOOT_revised_panel.csv](Podiatrist/FOOT_revised_panel.csv) | [FOOT_coded_panel.csv](Podiatrist/FOOT_coded_panel.csv) | 17,627 | 14 |
-| Audiologist | [HEAR_revised_panel.csv](Audiologist/HEAR_revised_panel.csv) | [HEAR_coded_panel.csv](Audiologist/HEAR_coded_panel.csv) | 20,722 | 11 |
+| Dentist | [DENT_revised_panel.csv](Dentist/DENT_revised_panel.csv) | [DENT_coded_panel.csv](Dentist/DENT_coded_panel.csv) | 49,972 | 16 |
+| Dermatologist | [DERM_revised_panel.csv](Dermatologist/DERM_revised_panel.csv) | [DERM_coded_panel.csv](Dermatologist/DERM_coded_panel.csv) | 31,983 | 9 |
+| Endocrinologist | [ENDO_revised_panel.csv](Endocrinologist/ENDO_revised_panel.csv) | [ENDO_coded_panel.csv](Endocrinologist/ENDO_coded_panel.csv) | 43,566 | 6 |
+| Physical Trainer | [EXER_revised_panel.csv](Physical_Trainer/EXER_revised_panel.csv) | [EXER_coded_panel.csv](Physical_Trainer/EXER_coded_panel.csv) | 156,977 | 6 |
+| Optometrist | [EYE_revised_panel.csv](Optometrist/EYE_revised_panel.csv) | [EYE_coded_panel.csv](Optometrist/EYE_coded_panel.csv) | 51,445 | 9 |
+| Podiatrist | [FOOT_revised_panel.csv](Podiatrist/FOOT_revised_panel.csv) | [FOOT_coded_panel.csv](Podiatrist/FOOT_coded_panel.csv) | 17,627 | 11 |
+| Audiologist | [HEAR_revised_panel.csv](Audiologist/HEAR_revised_panel.csv) | [HEAR_coded_panel.csv](Audiologist/HEAR_coded_panel.csv) | 20,722 | 8 |
 | Neurologist | [NEURO_revised_panel.csv](Neurologist/NEURO_revised_panel.csv) | [NEURO_coded_panel.csv](Neurologist/NEURO_coded_panel.csv) | 10,610 | 5 |
-| Primary Care Doctor | [PCP_revised_panel.csv](Primary_Care_Doctor/PCP_revised_panel.csv) | [PCP_coded_panel.csv](Primary_Care_Doctor/PCP_coded_panel.csv) | 40,644 | 13 |
-| Registered Dietitian | [RD_revised_panel.csv](Registered_Dietitian/RD_revised_panel.csv) | [RD_coded_panel.csv](Registered_Dietitian/RD_coded_panel.csv) | 44,417 | 10 |
-| Nephrologist | [RENAL_revised_panel.csv](Nephrologist/RENAL_revised_panel.csv) | [RENAL_coded_panel.csv](Nephrologist/RENAL_coded_panel.csv) | 104,028 | 9 |
+| Primary Care Doctor | [PCP_revised_panel.csv](Primary_Care_Doctor/PCP_revised_panel.csv) | [PCP_coded_panel.csv](Primary_Care_Doctor/PCP_coded_panel.csv) | 40,644 | 10 |
+| Registered Dietitian | [RD_revised_panel.csv](Registered_Dietitian/RD_revised_panel.csv) | [RD_coded_panel.csv](Registered_Dietitian/RD_coded_panel.csv) | 44,417 | 7 |
+| Nephrologist | [RENAL_revised_panel.csv](Nephrologist/RENAL_revised_panel.csv) | [RENAL_coded_panel.csv](Nephrologist/RENAL_coded_panel.csv) | 104,028 | 6 |
 
 ## General conventions
 
 - All binary fields: **No = 0; Yes = 1**. Existing `0.0`/`1.0` become integer `0`/`1`.
+- BMI uses one ordered column, `bmi_cat_code`: **underweight = 0, healthy = 1, overweight = 2, obese = 3**. Version 1.1.0 replaces the previous four BMI one-hot columns.
 - One-hot fields: the selected category column is **1** and all other columns for that field are **0**. All documented categories are retained.
 - Missing/Not sure/refused answers: **empty CSV cells**, represented as Python `None`. For a missing one-hot answer, all columns in that field are blank, not all zero.
 - `none`, `never`, and `does_not_do` are valid categories where listed; they are not missing-value labels.
@@ -78,17 +79,23 @@ Accepted additional labels:
 
 Adult BMI from height and weight; not body-fat percentage.
 
-| Original category | Meaning / boundary | Column set to 1 |
-| --- | --- | --- |
-| `underweight` | BMI <18.5 | `bmi_cat__underweight` |
-| `healthy` | 18.5 <= BMI <25 | `bmi_cat__healthy` |
-| `overweight` | 25 <= BMI <30 | `bmi_cat__overweight` |
-| `obese` | BMI >=30 | `bmi_cat__obese` |
+Output column: `bmi_cat_code`.
+
+| Original category | Actual-value interval | Code |
+| --- | --- | ---: |
+| `underweight` | BMI <18.5 | 0 |
+| `healthy` | 18.5 <= BMI <25 | 1 |
+| `overweight` | 25 <= BMI <30 | 2 |
+| `obese` | BMI >= 30 | 3 |
 
 - BMI = weight_kg / height_m squared.
 - Use full precision to assign the category, before rounding for display.
 - If currently pregnant, leave BMI unavailable to follow the project intake specification.
 - Do not impose an assumed health-risk ranking on BMI categories.
+- Height, weight, and BMI must be positive.
+- After category assignment, encode underweight=0, healthy=1, overweight=2, obese=3.
+- These codes preserve BMI category order, not exact BMI spacing or clinical risk.
+- Version 1.1.0 replaces the four BMI one-hot columns with this single ordered code.
 
 Accepted additional labels:
 
@@ -322,7 +329,7 @@ Always select columns in this order when fitting or predicting. The same field h
 Original inputs: `age_band`, `sex`, `bmi_cat`, `smoking`, `toothloss`, `dental_recency`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,smoking__never,smoking__former,smoking__current,toothloss__none,toothloss__1_to_5,toothloss__6_plus_not_all,toothloss__all,dental_recency__under_1_year,dental_recency__1_to_under_2_years,dental_recency__2_to_under_5_years,dental_recency__5_plus_years,dental_recency__never
+age_band_code,sex__male,sex__female,bmi_cat_code,smoking__never,smoking__former,smoking__current,toothloss__none,toothloss__1_to_5,toothloss__6_plus_not_all,toothloss__all,dental_recency__under_1_year,dental_recency__1_to_under_2_years,dental_recency__2_to_under_5_years,dental_recency__5_plus_years,dental_recency__never
 ```
 
 ### Dermatologist (`DERM`)
@@ -330,7 +337,7 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 Original inputs: `age_band`, `sex`, `bmi_cat`, `insulin`, `smoking`, `slow_foot_sore`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,insulin,smoking__never,smoking__former,smoking__current,slow_foot_sore
+age_band_code,sex__male,sex__female,bmi_cat_code,insulin,smoking__never,smoking__former,smoking__current,slow_foot_sore
 ```
 
 ### Endocrinologist (`ENDO`)
@@ -338,7 +345,7 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 Original inputs: `age_band`, `sex`, `bmi_cat`, `duration_band`, `insulin`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,duration_band_code,insulin
+age_band_code,sex__male,sex__female,bmi_cat_code,duration_band_code,insulin
 ```
 
 ### Physical Trainer (`EXER`)
@@ -346,7 +353,7 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 Original inputs: `age_band`, `sex`, `bmi_cat`, `exercise30`, `walking_serious`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,exercise30,walking_serious
+age_band_code,sex__male,sex__female,bmi_cat_code,exercise30,walking_serious
 ```
 
 ### Optometrist (`EYE`)
@@ -354,7 +361,7 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 Original inputs: `age_band`, `sex`, `bmi_cat`, `insulin`, `smoking`, `vision_severe`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,insulin,smoking__never,smoking__former,smoking__current,vision_severe
+age_band_code,sex__male,sex__female,bmi_cat_code,insulin,smoking__never,smoking__former,smoking__current,vision_severe
 ```
 
 ### Podiatrist (`FOOT`)
@@ -362,7 +369,7 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 Original inputs: `age_band`, `sex`, `bmi_cat`, `footjoint30`, `walk_quartermile`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,footjoint30,walk_quartermile__none,walk_quartermile__little,walk_quartermile__somewhat,walk_quartermile__very,walk_quartermile__cannot,walk_quartermile__does_not_do
+age_band_code,sex__male,sex__female,bmi_cat_code,footjoint30,walk_quartermile__none,walk_quartermile__little,walk_quartermile__somewhat,walk_quartermile__very,walk_quartermile__cannot,walk_quartermile__does_not_do
 ```
 
 ### Audiologist (`HEAR`)
@@ -370,7 +377,7 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 Original inputs: `age_band`, `sex`, `bmi_cat`, `smoking`, `hearing_any`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,smoking__never,smoking__former,smoking__current,hearing_any
+age_band_code,sex__male,sex__female,bmi_cat_code,smoking__never,smoking__former,smoking__current,hearing_any
 ```
 
 ### Neurologist (`NEURO`)
@@ -386,7 +393,7 @@ age_band_code,sex__male,sex__female,balance12,stroke_dx
 Original inputs: `age_band`, `sex`, `bmi_cat`, `insulin`, `smoking`, `exercise30`, `hypertension`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,insulin,smoking__never,smoking__former,smoking__current,exercise30,hypertension
+age_band_code,sex__male,sex__female,bmi_cat_code,insulin,smoking__never,smoking__former,smoking__current,exercise30,hypertension
 ```
 
 ### Registered Dietitian (`RD`)
@@ -394,7 +401,7 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 Original inputs: `age_band`, `sex`, `bmi_cat`, `exercise30`, `fruit_daily`, `veg_daily`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,exercise30,fruit_daily,veg_daily
+age_band_code,sex__male,sex__female,bmi_cat_code,exercise30,fruit_daily,veg_daily
 ```
 
 ### Nephrologist (`RENAL`)
@@ -402,7 +409,7 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 Original inputs: `age_band`, `sex`, `bmi_cat`, `hypertension`, `kidney_dx`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_cat__overweight,bmi_cat__obese,hypertension,kidney_dx
+age_band_code,sex__male,sex__female,bmi_cat_code,hypertension,kidney_dx
 ```
 
 ## Using actual user inputs
@@ -414,14 +421,15 @@ age_band_code,sex__male,sex__female,bmi_cat__underweight,bmi_cat__healthy,bmi_ca
 5. Apply the saved training preprocessing before predicting. This coding stage does not decide a future model's missing-input fallback.
 
 ```python
-from prepare_coded_data import age_to_band, bmi_to_category, duration_to_band, encode_record, model_columns
+from prepare_coded_data import age_to_band, bmi_from_measurements, bmi_to_category, duration_to_band, encode_record, model_columns
 
+user_bmi = bmi_from_measurements(height=175, weight=84)  # cm and kg: BMI approximately 27.43
 answers = {"age_band": age_to_band(53), "sex": "Female",
-           "bmi_cat": bmi_to_category(27.4),
+           "bmi_cat": bmi_to_category(user_bmi),  # overweight -> bmi_cat_code = 2
            "duration_band": duration_to_band(53, 39), "insulin": "No"}
 encoded = encode_record("ENDO", answers)
 vector = [encoded[column] for column in model_columns("ENDO")]
-# [1, 0, 1, 0, 0, 1, 0, 2, 0] in the documented column order
+# [1, 0, 1, 2, 2, 0] in the documented column order
 ```
 
 Ordinal band values are not exact ages, duration estimates, or clinical risk scores. Equal spacing is a modeling assumption.
@@ -430,7 +438,7 @@ Ordinal band values are not exact ages, duration estimates, or clinical risk sco
 
 - Coded CSV contains the row ID followed by ordered model columns. Drop the ID before training.
 - Ordinal codes are coding values; scaling/fitting is a separate training step. Keep the same preprocessing at inference.
-- A simple later scaling choice is age_band_code /3 and duration_band_code /3, using fixed denominators; do not fit a new scaler per user.
+- A simple later scaling choice is age_band_code /3, bmi_cat_code /3, and duration_band_code /3, using fixed denominators; do not fit a new scaler per user.
 - One-hot/binary values remain 0/1. Review feature contributions before selecting clustering weights.
 - Compare equal-step ordinal band encoding with one-hot encoding during model selection.
 - All input records are retained in original order, including relative-judgment records. No synthetic records, row filtering, or clustering is performed.
