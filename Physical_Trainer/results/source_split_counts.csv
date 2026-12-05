@@ -1,0 +1,7 @@
+source,source_year,split,rows
+BRFSS,2021,test,15140
+BRFSS,2021,train,35298
+BRFSS,2022,test,16025
+BRFSS,2022,train,37431
+BRFSS,2023,test,15929
+BRFSS,2023,train,37154
