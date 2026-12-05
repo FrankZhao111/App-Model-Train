@@ -1,6 +1,6 @@
 # CareCompass master codebook
 
-Version: **1.1.0**. Machine-readable source: [master_codebook.json](master_codebook.json).
+Version: **1.2.0**. Machine-readable source: [master_codebook.json](master_codebook.json).
 
 This document is generated from the JSON codebook. Edit the JSON and regenerate; do not maintain separate conflicting mappings.
 
@@ -12,12 +12,12 @@ A coded CSV contains `source_record_id` followed by the numeric model columns li
 
 | Specialist | Original CSV | Coded CSV | Rows | Model columns |
 | --- | --- | --- | ---: | ---: |
-| Dentist | [DENT_revised_panel.csv](Dentist/DENT_revised_panel.csv) | [DENT_coded_panel.csv](Dentist/DENT_coded_panel.csv) | 49,972 | 16 |
+| Dentist | [DENT_revised_panel.csv](Dentist/DENT_revised_panel.csv) | [DENT_coded_panel.csv](Dentist/DENT_coded_panel.csv) | 49,972 | 12 |
 | Dermatologist | [DERM_revised_panel.csv](Dermatologist/DERM_revised_panel.csv) | [DERM_coded_panel.csv](Dermatologist/DERM_coded_panel.csv) | 31,983 | 9 |
 | Endocrinologist | [ENDO_revised_panel.csv](Endocrinologist/ENDO_revised_panel.csv) | [ENDO_coded_panel.csv](Endocrinologist/ENDO_coded_panel.csv) | 43,566 | 6 |
 | Physical Trainer | [EXER_revised_panel.csv](Physical_Trainer/EXER_revised_panel.csv) | [EXER_coded_panel.csv](Physical_Trainer/EXER_coded_panel.csv) | 156,977 | 6 |
 | Optometrist | [EYE_revised_panel.csv](Optometrist/EYE_revised_panel.csv) | [EYE_coded_panel.csv](Optometrist/EYE_coded_panel.csv) | 51,445 | 9 |
-| Podiatrist | [FOOT_revised_panel.csv](Podiatrist/FOOT_revised_panel.csv) | [FOOT_coded_panel.csv](Podiatrist/FOOT_coded_panel.csv) | 17,627 | 11 |
+| Podiatrist | [FOOT_revised_panel.csv](Podiatrist/FOOT_revised_panel.csv) | [FOOT_coded_panel.csv](Podiatrist/FOOT_coded_panel.csv) | 17,627 | 10 |
 | Audiologist | [HEAR_revised_panel.csv](Audiologist/HEAR_revised_panel.csv) | [HEAR_coded_panel.csv](Audiologist/HEAR_coded_panel.csv) | 20,722 | 8 |
 | Neurologist | [NEURO_revised_panel.csv](Neurologist/NEURO_revised_panel.csv) | [NEURO_coded_panel.csv](Neurologist/NEURO_coded_panel.csv) | 10,610 | 5 |
 | Primary Care Doctor | [PCP_revised_panel.csv](Primary_Care_Doctor/PCP_revised_panel.csv) | [PCP_coded_panel.csv](Primary_Care_Doctor/PCP_coded_panel.csv) | 40,644 | 10 |
@@ -29,7 +29,9 @@ A coded CSV contains `source_record_id` followed by the numeric model columns li
 - All binary fields: **No = 0; Yes = 1**. Existing `0.0`/`1.0` become integer `0`/`1`.
 - BMI uses one ordered column, `bmi_cat_code`: **underweight = 0, healthy = 1, overweight = 2, obese = 3**. Version 1.1.0 replaces the previous four BMI one-hot columns.
 - One-hot fields: the selected category column is **1** and all other columns for that field are **0**. All documented categories are retained.
-- Missing/Not sure/refused answers: **empty CSV cells**, represented as Python `None`. For a missing one-hot answer, all columns in that field are blank, not all zero.
+- Tooth loss uses one ordered column, `toothloss_code`: **none = 0, 1-5 = 1, 6+ but not all = 2, all = 3**. These are category codes, not tooth counts.
+- Dental recency and quarter-mile walking difficulty use cumulative step columns plus a separate special-response flag. Ordinary answers use 0/1 steps; special answers use 0.5 in every step and flag 1.
+- Missing/Not sure/refused answers: **empty CSV cells**, represented as Python `None`. Every column for a missing one-hot or ordered-step field, including its status flag, is blank.
 - `none`, `never`, and `does_not_do` are valid categories where listed; they are not missing-value labels.
 - Trim whitespace, normalize case and range dashes, then apply only documented aliases. Unexpected nonmissing values cause an error.
 - Another category / Prefer not to answer for sex remains missing. No male/female response is inferred.
@@ -150,16 +152,35 @@ Accepted additional labels:
 
 Difficulty walking a quarter mile (about three city blocks), by oneself and without special equipment.
 
-| Original category | Meaning / boundary | Column set to 1 |
-| --- | --- | --- |
-| `none` | No difficulty | `walk_quartermile__none` |
-| `little` | Only a little difficulty | `walk_quartermile__little` |
-| `somewhat` | Somewhat difficult | `walk_quartermile__somewhat` |
-| `very` | Very difficult | `walk_quartermile__very` |
-| `cannot` | Cannot do at all | `walk_quartermile__cannot` |
-| `does_not_do` | Does not do this activity | `walk_quartermile__does_not_do` |
+Output columns appear left to right in this exact order.
 
-- Does not do this activity is a valid separate category, not missing and not an inability/severity score.
+| Original category | `walk_quartermile__step_1` | `walk_quartermile__step_2` | `walk_quartermile__step_3` | `walk_quartermile__step_4` | `walk_quartermile__does_not_do` |
+| --- | --- | --- | --- | --- | --- |
+| `none` | 0 | 0 | 0 | 0 | 0 |
+| `little` | 1 | 0 | 0 | 0 | 0 |
+| `somewhat` | 1 | 1 | 0 | 0 | 0 |
+| `very` | 1 | 1 | 1 | 0 | 0 |
+| `cannot` | 1 | 1 | 1 | 1 | 0 |
+| `does_not_do` | 0.5 | 0.5 | 0.5 | 0.5 | 1 |
+
+Ordinary step meanings:
+
+- `walk_quartermile__step_1`: At least a little difficulty.
+- `walk_quartermile__step_2`: At least somewhat difficult.
+- `walk_quartermile__step_3`: At least very difficult.
+- `walk_quartermile__step_4`: Cannot do at all.
+
+The 0.5 coordinates preserve a constant pairwise distance to every ordinary category; they are not imputed source measurements. The special-response flag identifies the recorded answer.
+
+- For an ordinary ordered response, set each crossed category-boundary column to 1, later boundaries to 0, and the special-response flag to 0.
+- For does_not_do, set every step column to 0.5 and the separate does_not_do flag to 1.
+- The 0.5 values are numeric encoding coordinates, not estimated visit dates, probabilities, or walking-ability scores.
+- The special response has equal squared Euclidean distance to every individual ordinary level in this field before weighting.
+- Larger gaps between ordinary ordered levels change more step columns, increasing distance.
+- Not sure is missing: all step columns and the flag remain blank/None.
+- Special-response flags are observed answers, not missingness indicators. No source answer is imputed.
+- Does not do this activity is separate from cannot do at all and does not establish physical ability.
+- Ordinary adjacent-level squared distance is 1; first-to-last is 4; does-not-do-to-any-ordinary-level is 2 before weighting.
 
 Accepted additional labels:
 
@@ -181,14 +202,18 @@ Accepted additional labels:
 
 Permanent teeth removed because of tooth decay or gum disease; exclude injury/orthodontic removals.
 
-| Original category | Meaning / boundary | Column set to 1 |
-| --- | --- | --- |
-| `none` | No teeth removed | `toothloss__none` |
-| `1-5` | 1 to 5 teeth | `toothloss__1_to_5` |
-| `6+_not_all` | 6 or more, but not all | `toothloss__6_plus_not_all` |
-| `all` | All permanent teeth | `toothloss__all` |
+Output column: `toothloss_code`.
 
-- Keep ranges as categories; do not replace 1-5 with 3 or all with an invented tooth count.
+| Original category | Meaning | Code |
+| --- | --- | ---: |
+| `none` | No teeth removed | 0 |
+| `1-5` | 1 to 5 teeth | 1 |
+| `6+_not_all` | 6 or more, but not all | 2 |
+| `all` | All permanent teeth | 3 |
+
+- Encode none=0, 1-5=1, 6+ but not all=2, all=3.
+- Codes preserve tooth-loss category order; they are not exact tooth counts.
+- Do not replace the source ranges with midpoint tooth-count estimates.
 
 Accepted additional labels:
 
@@ -205,16 +230,34 @@ Accepted additional labels:
 
 Time since last visit to a dentist or dental clinic for any reason.
 
-| Original category | Meaning / boundary | Column set to 1 |
-| --- | --- | --- |
-| `<1_year` | Under 1 year | `dental_recency__under_1_year` |
-| `1-<2_years` | 1 to under 2 years | `dental_recency__1_to_under_2_years` |
-| `2-<5_years` | 2 to under 5 years | `dental_recency__2_to_under_5_years` |
-| `5+_years` | 5 years or more | `dental_recency__5_plus_years` |
-| `never` | Never visited | `dental_recency__never` |
+Output columns appear left to right in this exact order.
 
-- Keep never as its own observed category. It is not missing and has no numerical midpoint.
-- Do not invent a maximum or midpoint for 5+ years.
+| Original category | `dental_recency__step_1` | `dental_recency__step_2` | `dental_recency__step_3` | `dental_recency__never` |
+| --- | --- | --- | --- | --- |
+| `<1_year` | 0 | 0 | 0 | 0 |
+| `1-<2_years` | 1 | 0 | 0 | 0 |
+| `2-<5_years` | 1 | 1 | 0 | 0 |
+| `5+_years` | 1 | 1 | 1 | 0 |
+| `never` | 0.5 | 0.5 | 0.5 | 1 |
+
+Ordinary step meanings:
+
+- `dental_recency__step_1`: At least the 1-under-2-years band.
+- `dental_recency__step_2`: At least the 2-under-5-years band.
+- `dental_recency__step_3`: The 5+ years band.
+
+The 0.5 coordinates preserve a constant pairwise distance to every ordinary category; they are not imputed source measurements. The special-response flag identifies the recorded answer.
+
+- For an ordinary ordered response, set each crossed category-boundary column to 1, later boundaries to 0, and the special-response flag to 0.
+- For never, set every step column to 0.5 and the separate never flag to 1.
+- The 0.5 values are numeric encoding coordinates, not estimated visit dates, probabilities, or walking-ability scores.
+- The special response has equal squared Euclidean distance to every individual ordinary level in this field before weighting.
+- Larger gaps between ordinary ordered levels change more step columns, increasing distance.
+- Not sure is missing: all step columns and the flag remain blank/None.
+- Special-response flags are observed answers, not missingness indicators. No source answer is imputed.
+- Never is a valid separate response, not an elapsed-time rank.
+- Ordinary adjacent-band squared distance is 1; first-to-last is 3; never-to-any-ordinary-level is 1.75 before weighting.
+- Do not invent a midpoint or maximum for 5+ years.
 
 Accepted additional labels:
 
@@ -329,7 +372,7 @@ Always select columns in this order when fitting or predicting. The same field h
 Original inputs: `age_band`, `sex`, `bmi_cat`, `smoking`, `toothloss`, `dental_recency`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat_code,smoking__never,smoking__former,smoking__current,toothloss__none,toothloss__1_to_5,toothloss__6_plus_not_all,toothloss__all,dental_recency__under_1_year,dental_recency__1_to_under_2_years,dental_recency__2_to_under_5_years,dental_recency__5_plus_years,dental_recency__never
+age_band_code,sex__male,sex__female,bmi_cat_code,smoking__never,smoking__former,smoking__current,toothloss_code,dental_recency__step_1,dental_recency__step_2,dental_recency__step_3,dental_recency__never
 ```
 
 ### Dermatologist (`DERM`)
@@ -369,7 +412,7 @@ age_band_code,sex__male,sex__female,bmi_cat_code,insulin,smoking__never,smoking_
 Original inputs: `age_band`, `sex`, `bmi_cat`, `footjoint30`, `walk_quartermile`.
 
 ```text
-age_band_code,sex__male,sex__female,bmi_cat_code,footjoint30,walk_quartermile__none,walk_quartermile__little,walk_quartermile__somewhat,walk_quartermile__very,walk_quartermile__cannot,walk_quartermile__does_not_do
+age_band_code,sex__male,sex__female,bmi_cat_code,footjoint30,walk_quartermile__step_1,walk_quartermile__step_2,walk_quartermile__step_3,walk_quartermile__step_4,walk_quartermile__does_not_do
 ```
 
 ### Audiologist (`HEAR`)
@@ -432,16 +475,20 @@ vector = [encoded[column] for column in model_columns("ENDO")]
 # [1, 0, 1, 2, 2, 0] in the documented column order
 ```
 
-Ordinal band values are not exact ages, duration estimates, or clinical risk scores. Equal spacing is a modeling assumption.
+Ordered codes and step coordinates preserve category order; equal contributions per category step are a modeling assumption, not exact physical differences or clinical risk scores.
 
 ## Later training preparation
 
 - Coded CSV contains the row ID followed by ordered model columns. Drop the ID before training.
 - Ordinal codes are coding values; scaling/fitting is a separate training step. Keep the same preprocessing at inference.
-- A simple later scaling choice is age_band_code /3, bmi_cat_code /3, and duration_band_code /3, using fixed denominators; do not fit a new scaler per user.
-- One-hot/binary values remain 0/1. Review feature contributions before selecting clustering weights.
+- A simple later scaling choice is age_band_code /3, bmi_cat_code /3, duration_band_code /3, and toothloss_code /3, using fixed denominators; do not fit a new scaler per user.
+- Only sex and smoking use one-hot categories. Binary and ordinary ordered-step entries are 0/1; valid special responses use 0.5 in step columns and 1 in their separate status flag.
 - Compare equal-step ordinal band encoding with one-hot encoding during model selection.
 - All input records are retained in original order, including relative-judgment records. No synthetic records, row filtering, or clustering is performed.
+- Dental recency and walking difficulty use ordered step columns plus a special-response flag; do not pass their ranks as an additional duplicate feature.
+- The default coded step and status coordinates are unweighted. Their special-to-ordinary squared distances are respectively 1.75 (dental) and 2 (walking).
+- Weights should be chosen for each original field as a group. The constant special-to-ordinary distance is a pairwise category property; it does not imply equal distances to fitted cluster centroids.
+- Fit future models using version 1.2.0 column order and reuse the same encoder and saved preprocessing for real users.
 
 ## Excluded metadata
 
@@ -457,7 +504,7 @@ python prepare_coded_data.py --check
 python -m unittest discover -s tests -v
 ```
 
-`raw_file_manifest.json` records original hashes and counts from the source commit. `validation_report.json` records row preservation, coded hashes, metadata distributions, and exact model columns.
+`raw_file_manifest.json` records original hashes and counts from the source commit. `validation_report.json` records row preservation, coded hashes, metadata distributions, special-response counts, and exact model columns.
 
 ## Definition sources
 

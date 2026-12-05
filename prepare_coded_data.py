@@ -40,15 +40,20 @@ def ordinal_codes(field, specialist):
     return config.get('ordinal_code_overrides', {}).get(field, BOOK['fields'][field].get('codes', {}))
 
 
+def field_columns(field):
+    spec = BOOK['fields'][field]
+    if spec['encoding'] == 'one_hot':
+        return [c['output_column'] for c in spec['categories']]
+    if spec['encoding'] == 'ordered_steps':
+        return [c['output_column'] for c in spec['step_columns']] + [spec['special_response']['output_column']]
+    return [spec['output_column']]
+
+
 def model_columns(specialist):
     _, config = specialist_config(specialist)
     columns = []
     for field in config['input_fields']:
-        spec = BOOK['fields'][field]
-        if spec['encoding'] == 'one_hot':
-            columns.extend(c['output_column'] for c in spec['categories'])
-        else:
-            columns.append(spec['output_column'])
+        columns.extend(field_columns(field))
     return columns
 
 
@@ -73,6 +78,20 @@ def encode_record(specialist, answers):
                 raise ValueError(f'{field}: unrecognized category {value!r}')
             for category in spec['categories']:
                 encoded[category['output_column']] = None if value is None else int(value == category['value'])
+        elif kind == 'ordered_steps':
+            special = spec['special_response']
+            ranks = {category['value']: category['rank'] for category in spec['ordered_categories']}
+            if value is None:
+                encoded.update(dict.fromkeys(field_columns(field), None))
+            elif value == special['value']:
+                encoded.update({step['output_column']: special['step_fill_value'] for step in spec['step_columns']})
+                encoded[special['output_column']] = 1
+            elif value in ranks:
+                encoded.update({step['output_column']: int(ranks[value] >= step['minimum_rank'])
+                                for step in spec['step_columns']})
+                encoded[special['output_column']] = 0
+            else:
+                raise ValueError(f'{field}: unrecognized category {value!r}')
         elif kind == 'ordinal':
             codes = ordinal_codes(field, specialist)
             if value is not None and value not in codes:
@@ -171,7 +190,9 @@ def render_codebook(report):
               '- All binary fields: **No = 0; Yes = 1**. Existing `0.0`/`1.0` become integer `0`/`1`.',
              '- BMI uses one ordered column, `bmi_cat_code`: **underweight = 0, healthy = 1, overweight = 2, obese = 3**. Version 1.1.0 replaces the previous four BMI one-hot columns.',
               '- One-hot fields: the selected category column is **1** and all other columns for that field are **0**. All documented categories are retained.',
-              '- Missing/Not sure/refused answers: **empty CSV cells**, represented as Python `None`. For a missing one-hot answer, all columns in that field are blank, not all zero.',
+              '- Tooth loss uses one ordered column, `toothloss_code`: **none = 0, 1-5 = 1, 6+ but not all = 2, all = 3**. These are category codes, not tooth counts.',
+              '- Dental recency and quarter-mile walking difficulty use cumulative step columns plus a separate special-response flag. Ordinary answers use 0/1 steps; special answers use 0.5 in every step and flag 1.',
+              '- Missing/Not sure/refused answers: **empty CSV cells**, represented as Python `None`. Every column for a missing one-hot or ordered-step field, including its status flag, is blank.',
               '- `none`, `never`, and `does_not_do` are valid categories where listed; they are not missing-value labels.',
               '- Trim whitespace, normalize case and range dashes, then apply only documented aliases. Unexpected nonmissing values cause an error.',
               '- Another category / Prefer not to answer for sex remains missing. No male/female response is inferred.',
@@ -183,9 +204,10 @@ def render_codebook(report):
             continue
         lines += [f'### `{field}` — {spec["label"]}', '', spec['definition'], '']
         if spec['encoding'] == 'ordinal':
+            middle_heading = 'Actual-value interval' if 'bands' in spec else 'Meaning'
             lines += [f'Output column: `{spec["output_column"]}`.', '',
-                      '| Original category | Actual-value interval | Code |', '| --- | --- | ---: |']
-            for band in spec['bands']:
+                      f'| Original category | {middle_heading} | Code |', '| --- | --- | ---: |']
+            for band in spec.get('bands', []):
                 hi = band['upper_exclusive']
                 interval = f'{band["lower_inclusive"]} or more' if hi is None else f'{band["lower_inclusive"]} to under {hi}'
                 if field == 'bmi_cat':
@@ -193,8 +215,24 @@ def render_codebook(report):
                                 f'BMI >= {band["lower_inclusive"]}' if hi is None else
                                 f'{band["lower_inclusive"]} <= BMI <{hi}')
                 lines.append(f'| `{band["value"]}` | {interval} | {spec["codes"][band["value"]]} |')
+            if 'bands' not in spec:
+                for value, code in spec['codes'].items():
+                    lines.append(f'| `{value}` | {spec["category_labels"][value]} | {code} |')
             if field == 'age_band':
                 lines += ['', '**Endocrinologist override:** `20-39 → 0`, `40-59 → 1`, `60-79 → 2`. No `80+` mapping is configured for this specialist.']
+        elif spec['encoding'] == 'ordered_steps':
+            step_names = [step['output_column'] for step in spec['step_columns']]
+            special = spec['special_response']
+            header = ['Original category', *[f'`{column}`' for column in step_names], f'`{special["output_column"]}`']
+            lines += ['Output columns appear left to right in this exact order.', '',
+                      '| ' + ' | '.join(header) + ' |', '| ' + ' | '.join(['---'] * len(header)) + ' |']
+            for category in spec['ordered_categories']:
+                values = [int(category['rank'] >= step['minimum_rank']) for step in spec['step_columns']]
+                lines.append('| ' + ' | '.join([f'`{category["value"]}`', *map(str, values), '0']) + ' |')
+            lines.append('| ' + ' | '.join([f'`{special["value"]}`', *[str(special['step_fill_value'])] * len(step_names), '1']) + ' |')
+            lines += ['', 'Ordinary step meanings:', '']
+            lines += ['- `' + step['output_column'] + '`: ' + step['meaning'] + '.' for step in spec['step_columns']]
+            lines += ['', 'The 0.5 coordinates preserve a constant pairwise distance to every ordinary category; they are not imputed source measurements. The special-response flag identifies the recorded answer.']
         else:
             lines += ['| Original category | Meaning / boundary | Column set to 1 |', '| --- | --- | --- |']
             for cat in spec['categories']:
@@ -245,7 +283,7 @@ def render_codebook(report):
               'vector = [encoded[column] for column in model_columns("ENDO")]',
               '# [1, 0, 1, 2, 2, 0] in the documented column order',
               '```', '',
-              'Ordinal band values are not exact ages, duration estimates, or clinical risk scores. Equal spacing is a modeling assumption.', '',
+              'Ordered codes and step coordinates preserve category order; equal contributions per category step are a modeling assumption, not exact physical differences or clinical risk scores.', '',
               '## Later training preparation', '']
     lines += ['- ' + text for text in BOOK['training_notes']] + ['',
               '## Excluded metadata', '',
@@ -254,7 +292,7 @@ def render_codebook(report):
               'Requires Python 3.11+ and only its standard library.', '',
               '```bash', 'python prepare_coded_data.py',
               'python prepare_coded_data.py --check', 'python -m unittest discover -s tests -v', '```', '',
-              '`raw_file_manifest.json` records original hashes and counts from the source commit. `validation_report.json` records row preservation, coded hashes, metadata distributions, and exact model columns.', '',
+              '`raw_file_manifest.json` records original hashes and counts from the source commit. `validation_report.json` records row preservation, coded hashes, metadata distributions, special-response counts, and exact model columns.', '',
               '## Definition sources', '']
     lines += ['- ' + value for value in BOOK['definition_sources']]
     return '\n'.join(lines) + '\n'
@@ -274,7 +312,7 @@ def generate(root=ROOT, *, check=False):
         if original_digest != expected['sha256'] or raw.stat().st_size != expected['bytes']:
             raise ValueError(f'Original file differs from recorded baseline: {raw}')
         columns = model_columns(code)
-        identifiers, counts, grades = set(), Counter(), Counter()
+        identifiers, counts, grades, special_counts = set(), Counter(), Counter(), Counter()
         rows = 0
         temporary = None
         try:
@@ -298,6 +336,9 @@ def generate(root=ROOT, *, check=False):
                         encoded = encode_record(code, row)
                         for field in config['input_fields']:
                             counts[field] += int(normalize(row[field]) is None)
+                            spec = BOOK['fields'][field]
+                            if spec['encoding'] == 'ordered_steps':
+                                special_counts[field] += int(row[field] == spec['special_response']['value'])
                         if any(value is None for value in encoded.values()):
                             raise ValueError(f'Unexpected missing input in supplied complete panel {raw.name}, row {rows}')
                         grades[row['comparability_grade']] += 1
@@ -315,6 +356,8 @@ def generate(root=ROOT, *, check=False):
                 'rows': rows, 'unique_record_ids': len(identifiers), 'model_columns': columns,
                 'original_sha256': original_digest, 'coded_sha256': coded_digest,
                 'missing_original_inputs': dict(counts), 'comparability_counts_retained': dict(sorted(grades.items()))}
+            if special_counts:
+                report['specialists'][code]['special_response_counts_retained'] = dict(special_counts)
             print(f'{code}: {rows:,} rows; {len(columns)} coded inputs; original hash verified')
         finally:
             if temporary is not None:

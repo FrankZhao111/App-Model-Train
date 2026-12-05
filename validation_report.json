@@ -1,5 +1,5 @@
 {
-  "codebook_version": "1.1.0",
+  "codebook_version": "1.2.0",
   "source_commit": "3f867dd821c19263578755de9dc7d75c446e951f",
   "original_content_preserved": true,
   "all_rows_preserved": true,
@@ -19,18 +19,14 @@
         "smoking__never",
         "smoking__former",
         "smoking__current",
-        "toothloss__none",
-        "toothloss__1_to_5",
-        "toothloss__6_plus_not_all",
-        "toothloss__all",
-        "dental_recency__under_1_year",
-        "dental_recency__1_to_under_2_years",
-        "dental_recency__2_to_under_5_years",
-        "dental_recency__5_plus_years",
+        "toothloss_code",
+        "dental_recency__step_1",
+        "dental_recency__step_2",
+        "dental_recency__step_3",
         "dental_recency__never"
       ],
       "original_sha256": "e4454616b8d1928cc54a6fecfa73f98bd78b337471f96009aca522c915308838",
-      "coded_sha256": "40a68062c0b511910a2825a30d0aa5304157cc3daf5585e3ec974a0cc46190c1",
+      "coded_sha256": "1ff13401ebec039556b7e444831cdd846f25e7a6911165fb6f8ac9a766ace742",
       "missing_original_inputs": {
         "age_band": 0,
         "sex": 0,
@@ -41,6 +37,9 @@
       },
       "comparability_counts_retained": {
         "A_same_construct": 49972
+      },
+      "special_response_counts_retained": {
+        "dental_recency": 373
       }
     },
     "DERM": {
@@ -171,15 +170,14 @@
         "sex__female",
         "bmi_cat_code",
         "footjoint30",
-        "walk_quartermile__none",
-        "walk_quartermile__little",
-        "walk_quartermile__somewhat",
-        "walk_quartermile__very",
-        "walk_quartermile__cannot",
+        "walk_quartermile__step_1",
+        "walk_quartermile__step_2",
+        "walk_quartermile__step_3",
+        "walk_quartermile__step_4",
         "walk_quartermile__does_not_do"
       ],
       "original_sha256": "8461fadc6e41aad5fc519415327dc6e2da5a6b98326a041f473c541dd800da71",
-      "coded_sha256": "011c014e11704ec180a6d017ed8bfd869b21c5933fb4c81eef5daa42f85e8214",
+      "coded_sha256": "123973fb79fcf68c436a86db192806eef5a2dd98b9b37e8d062c3f7cb51010b8",
       "missing_original_inputs": {
         "age_band": 0,
         "sex": 0,
@@ -189,6 +187,9 @@
       },
       "comparability_counts_retained": {
         "A_same_construct": 17627
+      },
+      "special_response_counts_retained": {
+        "walk_quartermile": 1074
       }
     },
     "HEAR": {

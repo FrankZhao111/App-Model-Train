@@ -4,7 +4,7 @@ import math
 import unittest
 
 from prepare_coded_data import (age_to_band, bmi_from_measurements, bmi_to_category,
-                                duration_to_band, encode_record, model_columns)
+                                duration_to_band, encode_record, field_columns, model_columns)
 
 
 class CodingTests(unittest.TestCase):
@@ -56,14 +56,14 @@ class CodingTests(unittest.TestCase):
 
     def test_valid_none_never_and_does_not_do_are_not_missing(self):
         dental = encode_record('DENT', {'toothloss':'none','dental_recency':'never','smoking':'never'})
-        self.assertEqual(dental['toothloss__none'],1)
+        self.assertEqual(dental['toothloss_code'],0)
         self.assertEqual(dental['dental_recency__never'],1)
         self.assertEqual(dental['smoking__never'],1)
         walking = encode_record('FOOT', {'walk_quartermile':'Do not do this activity'})
         self.assertEqual(walking['walk_quartermile__does_not_do'],1)
-        self.assertEqual(walking['walk_quartermile__cannot'],0)
+        self.assertEqual(walking['walk_quartermile__step_4'],0.5)
         cannot = encode_record('FOOT', {'walk_quartermile':'cannot'})
-        self.assertEqual(cannot['walk_quartermile__cannot'],1)
+        self.assertEqual(cannot['walk_quartermile__step_4'],1)
         self.assertEqual(cannot['walk_quartermile__does_not_do'],0)
 
     def test_endocrinology_has_no_80_plus_mapping(self):
@@ -108,6 +108,52 @@ class CodingTests(unittest.TestCase):
     def test_hearing_trouble_is_not_the_same_as_good_hearing(self):
         self.assertEqual(encode_record('HEAR',{'hearing_any':'Good'})['hearing_any'],0)
         self.assertEqual(encode_record('HEAR',{'hearing_any':'A little trouble'})['hearing_any'],1)
+
+    @staticmethod
+    def vector(specialist, field, value):
+        encoded = encode_record(specialist, {field:value})
+        return [encoded[column] for column in field_columns(field)]
+
+    @staticmethod
+    def squared_distance(a, b):
+        return sum((x-y)**2 for x,y in zip(a,b,strict=True))
+
+    def test_tooth_loss_preserves_order_and_larger_gaps(self):
+        values = ['none','1-5','6+_not_all','all']
+        vectors = [self.vector('DENT','toothloss',value) for value in values]
+        self.assertEqual(vectors, [[0],[1],[2],[3]])
+        self.assertEqual(self.squared_distance(vectors[0],vectors[1]),1)
+        self.assertEqual(self.squared_distance(vectors[0],vectors[-1]),9)
+
+    def test_dental_recency_distances_and_never_are_preserved(self):
+        values = ['<1_year','1-<2_years','2-<5_years','5+_years']
+        vectors = [self.vector('DENT','dental_recency',value) for value in values]
+        special = self.vector('DENT','dental_recency','never')
+        self.assertEqual(vectors, [[0,0,0,0],[1,0,0,0],[1,1,0,0],[1,1,1,0]])
+        self.assertEqual(special,[0.5,0.5,0.5,1])
+        self.assertTrue(all(self.squared_distance(a,b)==1 for a,b in zip(vectors,vectors[1:])))
+        self.assertEqual(self.squared_distance(vectors[0],vectors[-1]),3)
+        self.assertEqual([self.squared_distance(special,v) for v in vectors],[1.75]*4)
+
+    def test_walking_distances_and_does_not_do_are_preserved(self):
+        values = ['none','little','somewhat','very','cannot']
+        vectors = [self.vector('FOOT','walk_quartermile',value) for value in values]
+        special = self.vector('FOOT','walk_quartermile','does_not_do')
+        self.assertEqual(vectors, [[0,0,0,0,0],[1,0,0,0,0],[1,1,0,0,0],[1,1,1,0,0],[1,1,1,1,0]])
+        self.assertEqual(special,[0.5,0.5,0.5,0.5,1])
+        self.assertTrue(all(self.squared_distance(a,b)==1 for a,b in zip(vectors,vectors[1:])))
+        self.assertEqual(self.squared_distance(vectors[0],vectors[-1]),4)
+        self.assertEqual([self.squared_distance(special,v) for v in vectors],[2]*5)
+
+    def test_missing_ordered_answers_do_not_become_special_responses(self):
+        for specialist,field in [('DENT','toothloss'),('DENT','dental_recency'),('FOOT','walk_quartermile')]:
+            with self.subTest(field=field):
+                self.assertTrue(all(value is None for value in self.vector(specialist,field,'Not sure')))
+
+    def test_unknown_ordered_answer_is_rejected(self):
+        for specialist,field in [('DENT','toothloss'),('DENT','dental_recency'),('FOOT','walk_quartermile')]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                encode_record(specialist,{field:'unrecognized answer'})
 
 
 if __name__ == '__main__':
