@@ -2,6 +2,8 @@
 
 A fitted K-means model for grouping similar diabetes-care input profiles. Hearing trouble is an input; the model returns a cluster ID, not a fitted clinical-priority score.
 
+The portable JSON includes the shared integration metadata: `specialist: HEAR` and `source_codebook_sha256`. These identify the specialist and verify its frozen input coding.
+
 **Kept k=4 as requested.** Training rows: 14,505; holdout rows: 6,217; all 20,722 source records have assignments.
 
 ## Results

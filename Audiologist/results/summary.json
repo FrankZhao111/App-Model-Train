@@ -22,6 +22,7 @@
     "HEAR_revised_panel.csv": "0c3e6459457e42c16c58387c18f5a76366144fe7048044b8da5e65b8d2f95893",
     "HEAR_coded_panel.csv": "6535583f4f9bb0ce0637b267a995b78a9297cf9a8c519f3e21f6e8aba77fbf6e"
   },
+  "source_codebook_sha256": "a0289e0214afcca75394551a5cf415109db4b90e627c401ea756d1316c48e227",
   "config": {
     "model_version": "1.0.0",
     "codebook_version": "1.2.0",

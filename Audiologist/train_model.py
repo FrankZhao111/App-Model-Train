@@ -118,6 +118,7 @@ def documentation(summary,profiles,config,source_mix):
     selected=summary['selected_k_metrics'];checks=summary['retention_checks']
     lines=['# Audiologist model - k=4','',
            'A fitted K-means model for grouping similar diabetes-care input profiles. Hearing trouble is an input; the model returns a cluster ID, not a fitted clinical-priority score.','',
+           'The portable JSON includes the shared integration metadata: `specialist: HEAR` and `source_codebook_sha256`. These identify the specialist and verify its frozen input coding.','',
            f'**Kept k=4 as requested.** Training rows: {summary["training_rows"]:,}; holdout rows: {summary["test_rows"]:,}; all {summary["all_rows"]:,} source records have assignments.','',
            '## Results','',
            f'- Holdout RMS distance: **{selected["test_rms_distance"]:.4f}**; training RMS: **{selected["train_rms_distance"]:.4f}**.',
@@ -263,20 +264,22 @@ def main():
         export.to_csv(ROOT/f'model/centroids_{name}.csv',index=False)
     pipeline=Pipeline([('scaling',scaler),('kmeans',selected)])
     joblib.dump(pipeline,ROOT/'model/audiologist_pipeline.joblib',compress=3)
-    artifact={'model_type':'KMeans','model_version':config['model_version'],'codebook_version':book['codebook_version'],
+    artifact={'model_type':'KMeans','specialist':'HEAR','model_version':config['model_version'],'codebook_version':book['codebook_version'],
               'k':config['preferred_k'],'cluster_id_offset':1,'feature_order':FEATURES,
               'scaling_multipliers':FACTORS.tolist(),'centroids_scaled':selected.cluster_centers_.tolist(),
               'input_fields':book['specialists']['HEAR']['input_fields'],
               'encoding_fields':{name:book['fields'][name] for name in book['specialists']['HEAR']['input_fields']},
               'missing_policy':book['missing_policy'],'binary_input_codes':book['binary_input_codes'],
-              'source_commit':source_commit,'source_sha256':source_hashes,'training_rows':len(train_idx),
+              'source_commit':source_commit,'source_sha256':source_hashes,
+              'source_codebook_sha256':digest(REPO/'master_codebook.json'),'training_rows':len(train_idx),
               'test_rows':len(test_idx),'random_state':config['random_state']}
     write_json(ROOT/'model/audiologist_model.json',artifact)
     plot_metadata=figures(metrics,profiles,raw,scaled,labels,selected,train_idx)
     summary={'model_version':config['model_version'],'codebook_version':book['codebook_version'],'selected_k':config['preferred_k'],
              'all_rows':len(X),'training_rows':len(train_idx),'test_rows':len(test_idx),'numeric_features':len(FEATURES),
              'unique_input_profiles':len(np.unique(scaled,axis=0)),'feature_order':FEATURES,
-             'source_commit':source_commit,'source_sha256':source_hashes,'config':config,
+             'source_commit':source_commit,'source_sha256':source_hashes,
+             'source_codebook_sha256':digest(REPO/'master_codebook.json'),'config':config,
              'selected_k_metrics':{key:value for key,value in selected_row.items() if key!='fit_seconds'},
              'test_rms_reduction_vs_k1':reduction,'minimum_initialization_ari':minimum_ari,
              'retention_checks':checks,'retained_k4':True,'original_files_unchanged':True,

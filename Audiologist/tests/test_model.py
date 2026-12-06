@@ -14,6 +14,9 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from predict import encode_answers,predict,predict_coded
 
+sys.path.insert(0,str(ROOT.parent))
+from prepare_coded_data import model_columns
+
 
 class AudiologistModelTests(unittest.TestCase):
     @classmethod
@@ -28,6 +31,21 @@ class AudiologistModelTests(unittest.TestCase):
         for name,expected in self.artifact['source_sha256'].items():
             with (ROOT/name).open('rb') as stream:
                 self.assertEqual(hashlib.file_digest(stream,'sha256').hexdigest(),expected)
+
+    def test_shared_integration_metadata_resolves_the_frozen_codebook(self):
+        book_path=ROOT.parent/'master_codebook.json'
+        book=json.loads(book_path.read_text())
+        self.assertEqual(self.artifact['specialist'],'HEAR')
+        spec=book['specialists'][self.artifact['specialist']]
+        self.assertEqual(self.artifact['input_fields'],spec['input_fields'])
+        self.assertEqual(self.artifact['feature_order'],model_columns(self.artifact['specialist']))
+        self.assertEqual(self.artifact['codebook_version'],book['codebook_version'])
+        self.assertEqual(self.artifact['encoding_fields'],
+                         {name:book['fields'][name] for name in spec['input_fields']})
+        with book_path.open('rb') as stream:
+            expected=hashlib.file_digest(stream,'sha256').hexdigest()
+        self.assertEqual(self.artifact['source_codebook_sha256'],expected)
+        self.assertEqual(self.summary['source_codebook_sha256'],expected)
 
     def test_train_test_ids_are_disjoint_and_all_rows_retained(self):
         a=self.assignments
